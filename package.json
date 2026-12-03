@@ -1,0 +1,27 @@
+{
+  "name": "token-diet",
+  "version": "0.1.0",
+  "description": "Shrink long web pages and logs before they reach the model, to cut token cost.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "token-diet": "bin/token-diet.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atg06/token-diet.git"
+  }
+}
