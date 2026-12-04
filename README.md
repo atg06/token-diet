@@ -15,6 +15,15 @@ $ cat worker.log | token-diet
 token-diet [log]: ~3047 -> ~26 tokens (99% less)
 ```
 
+## Install
+Not on the npm registry yet. Install it from GitHub (needs Node.js 18+ and git):
+
+```
+npm install -g github:atg06/token-diet
+```
+
+Then run `token-diet ...`. To try it once without installing: `npx github:atg06/token-diet ...`
+
 ## What it does
 It detects the kind of input by itself (or use `--mode html|log|json|text`).
 
