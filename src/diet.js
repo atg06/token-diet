@@ -2,7 +2,8 @@
 export const estimateTokens = (s) => Math.ceil(String(s).length / 4);   // the usual rule of thumb for English-like text
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', copy: '©' };
-const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e.toLowerCase()] ?? m);
+const code = (e) => (e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1));
+const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#' ? (code(e) <= 0x10ffff ? String.fromCodePoint(code(e)) : m) : ENT[e.toLowerCase()] ?? m);   // an impossible character number is left as it is
 
 export function detect(text) {
   const t = text.trimStart();
@@ -70,9 +71,10 @@ export function json(src, { maxArray = 5, maxString = 300 } = {}) {
 export function budget(text, maxTokens) {   // still too long: keep the start, the end and every important line in between
   if (estimateTokens(text) <= maxTokens) return text;
   const lines = text.split('\n'), keep = new Set(), maxChars = maxTokens * 4;
-  let used = 0; const take = (i) => { if (keep.has(i) || used + lines[i].length + 1 > maxChars) return false; keep.add(i); used += lines[i].length + 1; return true; };
-  for (let i = 0; i < Math.min(lines.length, 40); i++) if (!take(i)) break;
-  for (let i = lines.length - 1; i >= Math.max(0, lines.length - 40); i--) if (!take(i)) break;
+  let used = 0; const take = (i, limit = maxChars) => { if (keep.has(i) || used + lines[i].length + 1 > limit) return false; keep.add(i); used += lines[i].length + 1; return true; };
+  // the start and the end get at most a third of the budget each, so error lines in the middle always have room
+  for (let i = 0; i < Math.min(lines.length, 40); i++) if (!take(i, maxChars / 3)) break;
+  for (let i = lines.length - 1; i >= Math.max(0, lines.length - 40); i--) if (!take(i, maxChars * 2 / 3)) break;
   for (let i = 0; i < lines.length; i++) if (IMPORTANT.test(lines[i])) take(i);
   const out = []; let gap = 0;
   for (let i = 0; i < lines.length; i++) { if (keep.has(i)) { if (gap) out.push(`[… ${gap} lines cut by token-diet …]`); gap = 0; out.push(lines[i]); } else gap++; }

@@ -32,3 +32,12 @@ test('budget keeps the start, the end and errors in the middle', () => {
   assert.ok(estimateTokens(t) <= 1100); assert.match(t, /^line 0 ok/); assert.match(t, /FATAL: disk full/); assert.match(t, /line 1999 ok/); assert.match(t, /lines cut by token-diet/);
   const r = diet('plain   text\n\n\n\nmore', {}); assert.equal(r.mode, 'text'); assert.equal(r.text, 'plain text\n\nmore');
 });
+test('budget keeps error lines even when the start and the end alone would fill it', () => {
+  const lines = Array.from({ length: 300 }, (_, i) => (i === 150 ? 'ERROR: payment service down' : `line ${i} ` + 'x'.repeat(390)));
+  const t = budget(lines.join('\n'), 1000);
+  assert.match(t, /ERROR: payment service down/); assert.match(t, /^line 0 /); assert.match(t, /line 299 /);
+  assert.ok(estimateTokens(t) <= 1100, String(estimateTokens(t)));
+});
+test('html with a broken numeric entity does not crash', () => {
+  assert.equal(html('<p>a &#99999999; b &#x110000; c &amp; d</p>'), 'a &#99999999; b &#x110000; c & d');
+});
