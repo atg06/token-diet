@@ -16,7 +16,7 @@ token-diet [log]: ~3047 -> ~26 tokens (99% less)
 ```
 
 ## Install
-Not on the npm registry yet. Install it from GitHub (needs Node.js 18+ and git):
+**Install only from this GitHub repository.** We have no npm account, so `token-diet` is not on npm. A package with the same name there is not ours; do not use `npx token-diet` or `npm install token-diet`. Install from GitHub (needs Node.js 18+ and git):
 
 ```
 npm install -g github:atg06/token-diet
