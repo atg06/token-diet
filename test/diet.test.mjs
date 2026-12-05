@@ -41,3 +41,15 @@ test('budget keeps error lines even when the start and the end alone would fill 
 test('html with a broken numeric entity does not crash', () => {
   assert.equal(html('<p>a &#99999999; b &#x110000; c &amp; d</p>'), 'a &#99999999; b &#x110000; c & d');
 });
+test('a JSON file that starts with a BOM (Notepad, PowerShell) is still read as JSON; broken JSON gives a clear error', () => {
+  const r = diet('﻿{"a":null,"b":[1,2,3,4,5,6,7]}');
+  assert.equal(r.mode, 'json'); assert.deepEqual(JSON.parse(r.text), { b: [1, 2, 3, 4, 5, '… 2 more items'] });
+  assert.throws(() => diet('{bad', { mode: 'json' }), /not valid JSON/);
+});
+test('html: only the <main> content is kept when the page marks it, --full keeps everything', () => {
+  const body = 'Kira artışı en fazla yüzde yirmi beş olabilir. '.repeat(8);
+  const page = `<html><head><title>Kira rehberi</title></head><body><div class="sidebar">Popular posts: one two three</div><main><p>${body}</p></main><div class="related">Related links</div></body></html>`;
+  const t = html(page);
+  assert.match(t, /^# Kira rehberi/); assert.match(t, /Kira artışı/); assert.ok(!t.includes('Popular posts')); assert.ok(!t.includes('Related links'));
+  assert.match(html(page, { full: true }), /Popular posts/);
+});

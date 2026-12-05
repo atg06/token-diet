@@ -14,8 +14,12 @@ export function detect(text) {
   return 'text';
 }
 
-export function html(src, { links = false } = {}) {
+export function html(src, { links = false, full = false } = {}) {
   let s = src.replace(/<!--[\s\S]*?-->/g, '');
+  if (!full) {   // a page that marks its main content: keep only that (plus the page title), not menus, language lists and sidebars
+    const main = /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(s), title = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(s);
+    if (main && main[1].replace(/<[^>]+>/g, '').trim().length > 200) s = (title && !/<h1\b/i.test(main[1]) ? `<h1>${title[1]}</h1>` : '') + main[1];
+  }
   for (const tag of ['script', 'style', 'noscript', 'svg', 'template', 'iframe', 'nav', 'footer', 'aside', 'form', 'button', 'select']) s = s.replace(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`, 'gi'), ' ');
   s = s.replace(/<header\b[\s\S]*?<\/header>/gi, (m) => (/<h1\b/i.test(m) ? m : ' '));   // keep a header only if it holds the page title
   s = s.replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (_, n, t) => `\n${'#'.repeat(+n)} ${t}\n`);
@@ -65,7 +69,8 @@ export function json(src, { maxArray = 5, maxString = 300 } = {}) {
     if (typeof v === 'string' && v.length > maxString) return v.slice(0, maxString) + `… [+${v.length - maxString} chars]`;
     return v;
   };
-  return JSON.stringify(walk(JSON.parse(src)));
+  let data; try { data = JSON.parse(src); } catch (e) { throw new Error(`not valid JSON (${e.message.split('\n')[0]}); try --mode text`); }
+  return JSON.stringify(walk(data));
 }
 
 export function budget(text, maxTokens) {   // still too long: keep the start, the end and every important line in between
@@ -82,9 +87,10 @@ export function budget(text, maxTokens) {   // still too long: keep the start, t
   return out.join('\n');
 }
 
-export function diet(text, { mode = 'auto', maxTokens = 0, links = false, maxLine = 400 } = {}) {
+export function diet(text, { mode = 'auto', maxTokens = 0, links = false, full = false, maxLine = 400 } = {}) {
+  text = String(text).replace(/^﻿/, '');   // files saved by Notepad or PowerShell often start with a BOM, which JSON.parse rejects
   const m = mode === 'auto' ? detect(text) : mode;
-  let out = m === 'html' ? html(text, { links }) : m === 'log' ? log(text, { maxLine }) : m === 'json' ? json(text) : tidy(text.replace(ANSI, ''));
+  let out = m === 'html' ? html(text, { links, full }) : m === 'log' ? log(text, { maxLine }) : m === 'json' ? json(text) : tidy(text.replace(ANSI, ''));
   if (maxTokens > 0) out = budget(out, maxTokens);
   return { mode: m, text: out, before: estimateTokens(text), after: estimateTokens(out) };
 }

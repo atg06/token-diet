@@ -27,7 +27,7 @@ Then run `token-diet ...`. To try it once without installing: `npx github:atg06/
 ## What it does
 It detects the kind of input by itself (or use `--mode html|log|json|text`).
 
-- **HTML:** Scripts, styles, menus, footers, forms and comments are removed. Headings stay as `#`, lists as `-`, tables as `a | b`. Entities are decoded. `--links` keeps link addresses.
+- **HTML:** If the page marks its main content (`<main>`), only that is kept, with the page title (`--full` keeps the whole page). Scripts, styles, menus, footers, forms and comments are removed. Headings stay as `#`, lists as `-`, tables as `a | b`. Entities are decoded. `--links` keeps link addresses.
 - **Logs:**
   - Lines that differ only in times, numbers, ids or hashes become one line with `(×N similar lines)`.
   - Terminal colours are removed.
@@ -37,6 +37,7 @@ It detects the kind of input by itself (or use `--mode html|log|json|text`).
 - **`--max-tokens N`:** If it is still too long, it keeps the start, the end and every error or warning line, and marks the gaps.
 
 The token count is the usual estimate (4 characters ≈ 1 token), printed on stderr so it never mixes with the output.
+Files that start with a BOM (as Notepad and PowerShell save them) are fine. `--version` prints the version.
 No dependencies, no network. Windows, macOS, Linux, Node.js 18+.
 
 ## Limits (honest)
