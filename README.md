@@ -49,4 +49,6 @@ Web sayfalarını, log dosyalarını ve JSON'u yapay zekâya vermeden önce kü�
 Benzer log satırlarını tek satıra indirir, hata satırlarını her zaman tutar; `--max-tokens` ile bir sınır verebilirsiniz.
 
 ## License
-MIT
+Apache-2.0
+
+Previously released under MIT; since 2026-12-17 licensed under Apache-2.0.

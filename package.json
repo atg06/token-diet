@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Shrink long web pages and logs before they reach the model, to cut token cost.",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "bin": {
     "token-diet": "bin/token-diet.js"
   },
